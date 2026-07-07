@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline y Stack de Herramientas · Diplomado en Diseño y Validación de Instrumentos de Medición y Evaluación: Encuestas, Escalas y Exámenes con IA y Automatización · IEFPI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0e1d4d; --navy-deep:#081535; --navy-mid:#1e3470;
+    --blue:#2563eb; --blue-light:#dbeafe; --gold:#f5b400; --gold-light:#fef3c7;
+    --white:#ffffff; --bg-soft:#f8fafc; --bg-light:#f1f5f9;
+    --border-light:#e2e8f0; --border-mid:#cbd5e1;
+    --text-primary:#0f172a; --text-body:#334155; --text-muted:#475569;
+    --text-on-navy:#f8fafc; --text-muted-on-navy:#cbd5e1;
+    --success:#15803d; --success-bg:#dcfce7;
+    --radius-sm:8px; --radius:14px; --radius-lg:22px;
+    --shadow-sm:0 1px 2px rgba(15,23,42,.05); --shadow:0 4px 12px rgba(15,23,42,.06);
+    --shadow-lg:0 16px 36px rgba(15,23,42,.08); --shadow-xl:0 24px 48px rgba(15,23,42,.12);
+    --t-fast:150ms ease; --t-base:250ms ease;
+    /* colores funcionales del pipeline */
+    --ia:#6C3FB5; --sw:#2563eb; --teal:#0d9488; --orange:#ea580c; --green:#15803d; --free:#15803d;
+    --primary:#0e1d4d; --accent:#2563eb; --slate:#475569; --soft:#64748b;
+    --border:#e2e8f0; --card:#ffffff; --ink:#0f172a; --bg:#f8fafc;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg-soft);color:var(--text-primary);line-height:1.55}
+  h1,h2,h3,.brand-name{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+
+  /* ===== HEADER INSTITUCIONAL ===== */
+  .site-header{background:var(--white);border-bottom:1px solid var(--border-light);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:100}
+  .site-header .inner{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+  .brand .logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--navy),var(--navy-mid));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;font-family:'Plus Jakarta Sans';box-shadow:var(--shadow)}
+  .brand .brand-name{font-weight:800;font-size:18px;color:var(--navy);letter-spacing:-.3px}
+  .brand .brand-sub{font-size:11px;color:var(--text-muted);font-weight:500}
+  .header-cta{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+  .header-cta a{text-decoration:none;font-weight:700;font-size:13px;padding:9px 16px;border-radius:var(--radius-sm);transition:var(--t-base)}
+  .cta-wa{background:#25D366;color:#0a3d1e}
+  .cta-wa:hover{filter:brightness(.95)}
+  .cta-web{background:var(--navy);color:#fff}
+  .cta-web:hover{background:var(--navy-mid)}
+
+  /* ===== HERO ===== */
+  .hero{background:linear-gradient(135deg,var(--navy-deep) 0%,var(--navy) 55%,var(--navy-mid) 100%);color:var(--text-on-navy);padding:34px 20px 30px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(245,180,0,.14),transparent 70%)}
+  .hero .inner{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+  .kicker{display:inline-flex;align-items:center;gap:7px;background:rgba(245,180,0,.16);color:var(--gold);font-weight:700;font-size:11px;letter-spacing:.5px;padding:5px 13px;border-radius:999px;margin-bottom:14px;border:1px solid rgba(245,180,0,.32)}
+  .hero h1{font-size:27px;font-weight:800;line-height:1.16;margin-bottom:12px;letter-spacing:-.5px;max-width:920px}
+  .hero .lead{color:var(--text-muted-on-navy);font-size:15px;max-width:860px;line-height:1.6}
+  .hero .stats{display:flex;gap:26px;margin-top:20px;flex-wrap:wrap}
+  .hero .stats div{font-size:12px;color:var(--text-muted-on-navy)}
+  .hero .stats b{display:block;font-size:22px;color:#fff;font-weight:800;font-family:'Plus Jakarta Sans'}
+
+  /* ===== SWITCH ===== */
+  .switchbar{background:var(--white);border-bottom:1px solid var(--border-light);position:sticky;top:71px;z-index:90;box-shadow:var(--shadow-sm)}
+  .switchbar .inner{max-width:1180px;margin:0 auto;padding:13px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .switchbar .lbl{font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:.5px}
+  .toggle{display:flex;background:var(--bg-light);border:1.5px solid var(--border-mid);border-radius:11px;padding:4px;gap:4px}
+  .toggle button{border:none;background:transparent;cursor:pointer;padding:9px 18px;border-radius:8px;font-size:13.5px;font-weight:700;color:var(--text-muted);transition:var(--t-fast);display:flex;align-items:center;gap:8px;font-family:'Plus Jakarta Sans'}
+  .toggle button .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+  .toggle button.active{color:#fff}
+  .toggle button.tipico.active{background:var(--blue)}
+  .toggle button.maxima.active{background:var(--orange)}
+  .legend{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}
+  .legend span{font-size:11.5px;color:var(--text-muted);display:flex;align-items:center;gap:5px;font-weight:600}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px}
+
+  /* asignación típica/máxima destacada */
+  .assign{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+  .assign .a{border-radius:var(--radius);padding:14px 16px;border:1.5px solid;display:flex;gap:12px;align-items:flex-start}
+  .assign .a.tip{background:#eff6ff;border-color:#bfdbfe}
+  .assign .a.max{background:#fff7ed;border-color:#fed7aa}
+  .assign .a .ic{width:38px;height:38px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;font-weight:800}
+  .assign .a.tip .ic{background:var(--blue)}
+  .assign .a.max .ic{background:var(--orange)}
+  .assign .a h4{font-size:13.5px;margin-bottom:2px;font-weight:800}
+  .assign .a.tip h4{color:#1e40af} .assign .a.max h4{color:#c2410c}
+  .assign .a .tool{font-weight:800;font-size:13px}
+  .assign .a p{font-size:12px;color:var(--text-body);line-height:1.45;margin-top:3px}
+  @media(max-width:720px){.assign{grid-template-columns:1fr}}
+
+  .ctx{background:var(--white);border:1.5px solid var(--border-light);border-radius:var(--radius);padding:16px 18px;margin-bottom:18px;display:flex;gap:16px;align-items:flex-start;box-shadow:var(--shadow-sm)}
+  .ctx .ico{flex-shrink:0;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff}
+  .ctx h2{font-size:17px;margin-bottom:3px;font-weight:800}
+  .ctx p{font-size:13px;color:var(--text-body)}
+  .ctx .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;margin-top:8px}
+
+  /* banda de inversión */
+  .costband{background:linear-gradient(120deg,#ecfdf5,#f0fdfa);border:1.5px solid #a7f3d0;border-radius:var(--radius);padding:18px 20px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+  .costband h3{font-size:16px;margin-bottom:8px;color:var(--navy);display:flex;align-items:center;gap:9px;font-weight:800}
+  .costband p{font-size:13px;color:var(--text-body);line-height:1.6}
+  .costband .invhi{display:inline-flex;align-items:baseline;gap:8px;background:var(--white);border:1.5px solid #6ee7b7;border-radius:12px;padding:10px 16px;margin:12px 0 6px}
+  .costband .invhi .r{font-size:22px;font-weight:800;color:var(--success);font-family:'Plus Jakarta Sans'}
+  .costband .invhi .s{font-size:12px;color:var(--text-muted);font-weight:600}
+  .costband .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .costchip{background:var(--white);border:1.4px solid var(--border-light);border-radius:11px;padding:10px 13px;flex:1;min-width:155px}
+  .costchip .n{font-weight:800;font-size:13px;color:var(--navy);display:flex;align-items:center;gap:6px}
+  .costchip .c{font-size:11.5px;font-weight:700;margin-top:3px}
+  .costchip .d{font-size:11px;color:var(--text-muted);margin-top:3px;line-height:1.4}
+  .free-b{color:var(--success)} .inst-b{color:var(--blue)}
+
+  .band{background:var(--navy);border-radius:var(--radius);padding:19px 20px;margin-bottom:18px;color:#fff;box-shadow:var(--shadow)}
+  .band h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px;font-weight:800}
+  .band .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .band .col{background:rgba(255,255,255,.07);border-radius:11px;padding:12px 11px;border:1px solid rgba(255,255,255,.13)}
+  .band .col .ch{font-size:11px;font-weight:800;letter-spacing:.2px;margin-bottom:6px;display:flex;align-items:center;gap:5px;font-family:'Plus Jakarta Sans'}
+  .band .col .cb{font-size:11px;color:var(--text-muted-on-navy);line-height:1.45}
+  .band .ico-sm{width:19px;height:19px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;color:#fff}
+  @media(max-width:820px){.band .grid{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:22px}}
+
+  .ctrls{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+  .ctrls button{padding:9px 16px;border-radius:var(--radius-sm);font-size:12.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--border-mid);background:var(--white);color:var(--text-muted);transition:var(--t-fast);font-family:'Plus Jakarta Sans'}
+  .ctrls button.pri{border-color:var(--blue);background:#eff6ff;color:var(--blue)}
+  .ctrls .count{margin-left:auto;font-size:11.5px;color:var(--text-muted)}
+
+  .phase-head{display:flex;align-items:center;gap:10px;margin:22px 0 11px;padding-bottom:8px;border-bottom:2px solid var(--border-light)}
+  .phase-head .n{width:27px;height:27px;border-radius:8px;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Plus Jakarta Sans'}
+  .phase-head h3{font-size:14px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:var(--navy)}
+
+  .stage{border:1.5px solid var(--border-light);border-radius:var(--radius);margin-bottom:11px;background:var(--white);overflow:hidden;transition:var(--t-base);box-shadow:var(--shadow-sm)}
+  .stage.open{box-shadow:var(--shadow-lg)}
+  .stage-head{display:flex;align-items:center;gap:13px;padding:14px 16px;cursor:pointer;user-select:none}
+  .stage-head:hover{background:var(--bg-soft)}
+  .stage-num{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Plus Jakarta Sans'}
+  .stage-tt{flex:1}
+  .stage-tt .t{font-weight:700;font-size:14.5px;color:var(--navy)}
+  .stage-tt .s{font-size:12px;color:var(--text-muted);margin-top:1px}
+  .stage-badges{display:flex;gap:5px;flex-shrink:0}
+  .mini{height:22px;padding:0 8px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;gap:3px}
+  .chev{font-size:13px;color:var(--text-muted);transition:var(--t-base);flex-shrink:0;width:18px;text-align:center}
+  .stage.open .chev{transform:rotate(180deg)}
+
+  .stage-body{display:none;padding:0 16px 17px;border-top:1px solid var(--border-light)}
+  .stage.open .stage-body{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  .section-lbl{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:var(--text-muted);margin:15px 0 8px;display:flex;align-items:center;gap:6px;font-family:'Plus Jakarta Sans'}
+  .section-lbl::before{content:"";width:14px;height:2px;border-radius:2px;background:currentColor}
+
+  .pasos{display:flex;flex-direction:column;gap:5px}
+  .paso{display:flex;gap:9px;align-items:flex-start}
+  .paso .pn{width:19px;height:19px;border-radius:50%;flex-shrink:0;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .paso .pt{font-size:13px;color:var(--text-body);line-height:1.45}
+
+  .toolrow{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .tool{border:1.4px solid var(--border-light);border-radius:11px;padding:11px 12px;display:flex;gap:11px;align-items:flex-start}
+  .tool .tico{width:34px;height:34px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff}
+  .tool .tbody{flex:1}
+  .tool .th{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tool .nm{font-weight:800;font-size:13.5px;color:var(--ink)}
+  .tool .tagk{font-size:9px;font-weight:800;letter-spacing:.4px;padding:2px 6px;border-radius:5px;color:#fff;text-transform:uppercase}
+  .tool .cost{font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.3px}
+  .cost-free{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+  .cost-inst{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+  .tool .ds{font-size:12px;color:var(--text-body);line-height:1.45;margin-top:3px}
+  .tool.ia{border-color:#ddd6fe;background:#faf5ff}
+  .tool.sw{border-color:#bfdbfe;background:#eff6ff}
+  .tool.app{border-color:#99f6e4;background:#f0fdfa}
+  .tool.auto{border-color:#fed7aa;background:#fff7ed}
+  .k-ia{background:var(--ia)} .k-sw{background:var(--sw)} .k-app{background:var(--teal)} .k-auto{background:var(--orange)}
+
+  .claudebox{margin-top:12px;border-radius:11px;padding:12px 13px;background:linear-gradient(100deg,#faf5ff,#eff6ff);border:1.4px solid #ddd6fe}
+  .claudebox .h{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:var(--ia);margin-bottom:5px;display:flex;align-items:center;gap:6px;font-family:'Plus Jakarta Sans'}
+  .claudebox .b{font-size:12.5px;color:var(--text-body);line-height:1.5}
+  .claudebox .role{display:inline-block;font-size:10px;font-weight:800;background:var(--ia);color:#fff;padding:2px 8px;border-radius:5px;margin-right:6px;text-transform:uppercase;letter-spacing:.3px}
+
+  .evid{margin-top:11px;border-radius:9px;padding:9px 12px;background:#f0fdfa;border:1px solid #99f6e4;font-size:12px;color:var(--text-body)}
+  .evid b{color:#0f766e;font-size:10.5px;letter-spacing:.4px}
+  .nota{margin-top:10px;border-radius:9px;padding:9px 12px;font-size:12px;color:var(--text-body);background:#fff7ed;border:1px solid #fed7aa}
+  .nota b{color:#c2410c;font-size:10.5px;letter-spacing:.4px}
+  .avance{margin-top:10px;border-radius:9px;padding:9px 12px;font-size:12px;color:var(--text-body);background:#f8fafc;border:1px solid var(--border-mid)}
+  .avance b{color:var(--navy);font-size:10.5px;letter-spacing:.4px}
+
+  .impact{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .imp{flex:1;min-width:140px;border-radius:9px;padding:9px 11px;background:var(--bg-soft);border:1px solid var(--border-light)}
+  .imp .il{font-size:9.5px;font-weight:800;letter-spacing:.4px;color:var(--text-muted);text-transform:uppercase;font-family:'Plus Jakarta Sans'}
+  .imp .iv{font-size:12px;color:var(--text-body);margin-top:2px;font-weight:600}
+
+  /* CTA intermedio */
+  .midcta{background:linear-gradient(135deg,var(--navy),var(--navy-mid));border-radius:var(--radius-lg);padding:26px 24px;margin:24px 0;text-align:center;color:#fff;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+  .midcta::after{content:"";position:absolute;left:-60px;bottom:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(245,180,0,.16),transparent 70%)}
+  .midcta h3{font-size:20px;margin-bottom:8px;position:relative;z-index:1}
+  .midcta p{color:var(--text-muted-on-navy);font-size:13.5px;max-width:640px;margin:0 auto 16px;position:relative;z-index:1}
+  .midcta .btns{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+  .midcta a{text-decoration:none;font-weight:700;font-size:14px;padding:12px 22px;border-radius:var(--radius-sm);transition:var(--t-base);font-family:'Plus Jakarta Sans'}
+  .btn-gold{background:var(--gold);color:#3d2c00}
+  .btn-gold:hover{filter:brightness(1.05)}
+  .btn-wa{background:#25D366;color:#0a3d1e}
+  .btn-wa:hover{filter:brightness(.96)}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.3)}
+  .btn-ghost:hover{background:rgba(255,255,255,.18)}
+
+  /* ===== FOOTER INSTITUCIONAL ===== */
+  .site-footer{background:var(--navy-deep);color:var(--text-muted-on-navy);padding:34px 20px 24px;margin-top:26px}
+  .site-footer .inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
+  .site-footer h4{color:#fff;font-size:14px;margin-bottom:12px;font-weight:800}
+  .site-footer .promesa{font-style:italic;color:var(--gold);font-size:13px;line-height:1.5;margin-bottom:10px}
+  .site-footer p{font-size:12px;line-height:1.6}
+  .site-footer ul{list-style:none}
+  .site-footer li{margin-bottom:8px}
+  .site-footer a{color:var(--text-muted-on-navy);text-decoration:none;font-size:12.5px;transition:var(--t-fast)}
+  .site-footer a:hover{color:#fff}
+  .site-footer .wa-foot{display:inline-flex;align-items:center;gap:7px;background:#25D366;color:#0a3d1e;font-weight:700;padding:9px 15px;border-radius:var(--radius-sm);margin-top:6px;font-size:13px}
+  .footer-bottom{max-width:1180px;margin:22px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:11.5px}
+  @media(max-width:720px){.site-footer .inner{grid-template-columns:1fr}}
+
+  /* banderas de cabecera por flujo */
+  .flag{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.2px;white-space:nowrap;font-family:'Plus Jakarta Sans'}
+  .flag-max{background:#ffedd5;color:#c2410c;border:1px solid #fdba74}
+  .flag-comun{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe}
+  /* banners dentro de la etapa */
+  .maxbanner{margin:2px 0 6px;padding:10px 13px;border-radius:10px;background:linear-gradient(100deg,#fff7ed,#ffedd5);border:1.5px solid #fb923c;color:#9a3412;font-size:12.5px;font-weight:600;line-height:1.45}
+  .combanner{margin:2px 0 6px;padding:10px 13px;border-radius:10px;background:#f8fafc;border:1.5px dashed #cbd5e1;color:#475569;font-size:12.5px;line-height:1.45}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="https://www.iefpi.com.mx" target="_blank" rel="noopener" aria-label="Sitio web del IEFPI">
+      <div class="logo">IE</div>
+      <div>
+        <div class="brand-name">IEFPI</div>
+        <div class="brand-sub">Academia de Estadística y Análisis de Datos</div>
+      </div>
+    </a>
+    <div class="header-cta">
+      <a class="cta-wa" href="https://wa.me/525531198355" target="_blank" rel="noopener">WhatsApp comercialización</a>
+      <a class="cta-web" href="https://www.iefpi.com.mx" target="_blank" rel="noopener">iefpi.com.mx</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="inner">
+    <span class="kicker">DIPLOMADO · DISEÑO, APLICACIÓN Y ANÁLISIS DE INSTRUMENTOS DE MEDICIÓN CUANTITATIVA CON IA</span>
+    <h1>Pipeline profesional y stack de herramientas para construir instrumentos de medición</h1>
+    <p class="lead">Este recurso muestra el pipeline completo de 16 etapas y el stack de herramientas que el alumno del Diplomado en Diseño y Validación de Instrumentos de Medición y Evaluación: Encuestas, Escalas y Exámenes con IA y Automatización aprenderá a utilizar para desarrollar, con acompañamiento humano y apoyo tecnológico, tanto pruebas de <b style="color:#fff">ejecución típica</b> como pruebas de <b style="color:#fff">ejecución máxima</b>, desde la conceptualización del constructo hasta la defensa profesional del instrumento.</p>
+    <div class="stats">
+      <div><b>8</b>fases del proceso</div>
+      <div><b>16</b>etapas operativas</div>
+      <div><b>5</b>herramientas esenciales</div>
+      <div><b>$0–$40</b>USD en herramientas (opcional)</div>
+      <div><b>2</b>tipos de prueba: típica y máxima</div>
+    </div>
+  </div>
+</section>
+
+<!-- SWITCH -->
+<div class="switchbar">
+  <div class="inner">
+    <span class="lbl">TIPO DE PRUEBA</span>
+    <div class="toggle">
+      <button class="tipico active" onclick="setFlujo('tipico')" id="btn-tipico"><span class="dot"></span>Ejecución típica</button>
+      <button class="maxima" onclick="setFlujo('maxima')" id="btn-maxima"><span class="dot"></span>Ejecución máxima</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:#6C3FB5"></i>IA (Claude)</span>
+      <span><i style="background:#2563eb"></i>Software (Jamovi)</span>
+      <span><i style="background:#0d9488"></i>Aplicación</span>
+      <span><i style="background:#ea580c"></i>Datos/Auto</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ASIGNACIÓN TÍPICA / MÁXIMA -->
+  <div class="assign">
+    <div class="a tip">
+      <div class="ic">≈</div>
+      <div>
+        <h4>Ejecución típica</h4>
+        <div class="tool" style="color:#1e40af">Google Forms · LimeSurvey</div>
+        <p>Herramientas para aplicar cuestionarios de actitudes, satisfacción, clima o percepción, donde no hay respuestas correctas o incorrectas. Son las plataformas de ejecución típica del diplomado.</p>
+      </div>
+    </div>
+    <div class="a max">
+      <div class="ic">★</div>
+      <div>
+        <h4>Ejecución máxima</h4>
+        <div class="tool" style="color:#c2410c">OnlineExamMaker</div>
+        <p>Herramienta para aplicar exámenes de conocimiento, aptitud o competencias, donde sí hay respuestas correctas. Es la plataforma de ejecución máxima del diplomado.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctx" id="ctxBox"></div>
+
+  <!-- BANDA DE INVERSIÓN -->
+  <div class="costband">
+    <h3>💰 Inversión en herramientas · desde $0, totalmente opcional</h3>
+    <p>Este stack se diseñó para que el alumno pueda desarrollar un instrumento de medición de calidad, tanto de ejecución típica como máxima, utilizando <b>versiones gratuitas</b> de las herramientas. Las cinco plataformas cuentan con planes gratuitos suficientes para completar todo el recorrido formativo. El escalamiento a versiones de pago es <b>totalmente opcional</b> y depende únicamente del volumen de trabajo o de las necesidades profesionales de cada alumno.</p>
+    <div class="invhi">
+      <span class="r">$0 – $40 USD</span>
+      <span class="s">inversión mensual en herramientas · <b>no incluye el costo del diplomado</b></span>
+    </div>
+    <p style="margin-top:8px">Esta cifra corresponde exclusivamente a la <b>inversión opcional en herramientas de software</b>, no al costo del diplomado, que se consulta por separado con un asesor educativo. El piso es cero, porque todo el pipeline puede ejecutarse con versiones gratuitas. El techo aproximado de $40 USD mensuales solo aplica si el alumno decide potenciar una o dos herramientas con sus planes de pago —por ejemplo Claude Pro (desde $17–$20 USD/mes), la versión de pago de OnlineExamMaker (Essential desde ~$17 USD/mes) o la versión de nube de LimeSurvey (desde ~$29 EUR/mes; su versión autoalojada es gratuita)—. <i>[precios verificados en investigación vigente 2026; confirmar con cada proveedor al contratar]</i></p>
+    <div class="row" id="costRow"></div>
+  </div>
+
+  <!-- BANDA 5 HERRAMIENTAS -->
+  <div class="band">
+    <h3>⚙️ Cinco herramientas esenciales · una por función</h3>
+    <div class="grid">
+      <div class="col">
+        <div class="ch"><span class="ico-sm" style="background:#6C3FB5">✦</span>CLAUDE</div>
+        <div class="cb">Motor único de IA. Razona, calcula, interpreta y arbitra toda decisión psicométrica. Gratuito (Pro opcional).</div>
+      </div>
+      <div class="col">
+        <div class="ch"><span class="ico-sm" style="background:#2563eb">◆</span>JAMOVI</div>
+        <div class="cb">Software estadístico único. Alpha, Omega, AFE, AFC con interfaz visual sin código. Libre y gratuito.</div>
+      </div>
+      <div class="col">
+        <div class="ch"><span class="ico-sm" style="background:#0d9488">≈</span>FORMS / LIMESURVEY</div>
+        <div class="cb">Aplicación de <b>ejecución típica</b>. Forms gratuito; LimeSurvey con cuenta gratuita (pago opcional).</div>
+      </div>
+      <div class="col">
+        <div class="ch"><span class="ico-sm" style="background:#ea580c">▤</span>SHEETS / BASEROW</div>
+        <div class="cb">Base de datos. Sheets gratuito troncal; Baserow para automatización del Bonus All Access.</div>
+      </div>
+      <div class="col">
+        <div class="ch"><span class="ico-sm" style="background:#c2410c">★</span>ONLINEEXAMMAKER</div>
+        <div class="cb">Exámenes de <b>ejecución máxima</b>. Cuenta gratuita; versión de pago opcional según necesidades.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctrls">
+    <button class="pri" onclick="expandAll()">Expandir todo</button>
+    <button onclick="collapseAll()">Colapsar todo</button>
+    <span class="count" id="counter"></span>
+  </div>
+
+  <div id="pipeline"></div>
+
+  <!-- CTA INTERMEDIO -->
+  <div class="midcta">
+    <h3>¿Quieres formar parte de la próxima generación?</h3>
+    <p>Un asesor educativo del IEFPI puede resolver tus dudas sobre el diplomado, los planes vigentes, las fechas de inicio y las opciones de pago. Escríbenos por WhatsApp o visita la página oficial.</p>
+    <div class="btns">
+      <a class="btn-wa" href="https://wa.me/525531198355" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+      <a class="btn-gold" href="https://www.iefpi.com.mx" target="_blank" rel="noopener">Visitar iefpi.com.mx</a>
+      <a class="btn-ghost" href="https://www.iefpi.com.mx/contacto" target="_blank" rel="noopener">Solicitar contacto</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="inner">
+    <div>
+      <h4>IEFPI · Academia de Estadística y Análisis de Datos</h4>
+      <p class="promesa">"Transformamos lo complejo en comprensible y el aprendizaje en tu pasión."</p>
+      <p>Educación profesional online de alta especialidad que combina excelencia académica, innovación tecnológica y acompañamiento humano personalizado.</p>
+      <a class="wa-foot" href="https://wa.me/525531198355" target="_blank" rel="noopener">WhatsApp: 55 3119 8355</a>
+    </div>
+    <div>
+      <h4>Enlaces</h4>
+      <ul>
+        <li><a href="https://www.iefpi.com.mx" target="_blank" rel="noopener">iefpi.com.mx</a></li>
+        <li><a href="https://www.iefpi.com.mx/academia-estadistica" target="_blank" rel="noopener">Academia de Estadística</a></li>
+        <li><a href="https://www.iefpi.com.mx/#Sistemadeaprendizaje" target="_blank" rel="noopener">Sistema de aprendizaje SEPA®</a></li>
+        <li><a href="https://www.iefpi.com.mx/equipo" target="_blank" rel="noopener">Quiénes somos</a></li>
+        <li><a href="https://www.iefpi.com.mx/contacto" target="_blank" rel="noopener">Contacto</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Contacto</h4>
+      <ul>
+        <li><a href="https://wa.me/525531198355" target="_blank" rel="noopener">WhatsApp: 55 3119 8355</a></li>
+        <li><a href="tel:+525590392815">Oficina: 55 9039 2815</a></li>
+        <li><a href="mailto:ofertaeducativa@grupo-avance.com.mx">ofertaeducativa@grupo-avance.com.mx</a></li>
+        <li><a href="mailto:atencionempresarial@iefpi.com.mx">atencionempresarial@iefpi.com.mx</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 IEFPI · Grupo Avance. Todos los derechos reservados.</span>
+    <span>Recurso académico · Diplomado en Diseño y Validación de Instrumentos de Medición y Evaluación: Encuestas, Escalas y Exámenes con IA y Automatización</span>
+  </div>
+</footer>
+
+<script>
+const FASES = {
+  F1:{n:1,name:"Conceptualización",color:"#0e1d4d"},
+  F2:{n:2,name:"Diseño estructural",color:"#2563eb"},
+  F3:{n:3,name:"Construcción de ítems",color:"#0d9488"},
+  F4:{n:4,name:"Validez de contenido y pilotaje",color:"#15803d"},
+  F5:{n:5,name:"Aplicación definitiva",color:"#b45309"},
+  F6:{n:6,name:"Análisis psicométrico",color:"#6C3FB5"},
+  F7:{n:7,name:"Análisis de resultados",color:"#ea580c"},
+  F8:{n:8,name:"Comunicación y defensa",color:"#be123c"},
+};
+
+// tipo de herramienta: ia, sw, app, auto | costo: free, inst
+const TOOL = {
+  claude:  (txt)=>({k:"ia", ico:"✦", nm:"Claude", cost:"free", costL:"Gratuito (Pro opcional)", ds:txt}),
+  jamovi:  (txt)=>({k:"sw", ico:"◆", nm:"Jamovi", cost:"free", costL:"Libre y gratuito", ds:txt}),
+  forms:   (txt)=>({k:"app",ico:"≈", nm:"Google Forms", cost:"free", costL:"Gratuito", ds:txt}),
+  lime:    (txt)=>({k:"app",ico:"≈", nm:"LimeSurvey", cost:"free", costL:"Cuenta gratuita (costo opcional)", ds:txt}),
+  sheets:  (txt)=>({k:"auto",ico:"▤",nm:"Google Sheets", cost:"free", costL:"Gratuito", ds:txt}),
+  baserow: (txt)=>({k:"auto",ico:"▤",nm:"Baserow", cost:"free", costL:"Cuenta gratuita (Bonus All Access)", ds:txt}),
+  oem:     (txt)=>({k:"app",ico:"★", nm:"OnlineExamMaker", cost:"free", costL:"Cuenta gratuita (costo opcional)", ds:txt}),
+};
+
+const PIPE = [
+ {id:"E1",fase:"F1",t:"Definición del constructo",s:"¿Qué quiero medir y por qué?",
+  pasos:["Revisar literatura teórica y empírica del constructo","Redactar la definición conceptual y operacional","Determinar si es unidimensional, multidimensional o jerárquico","Listar 3–7 dimensiones con su descripción"],
+  tools:[TOOL.claude("Motor de conceptualización: sube tus fuentes o pega los resúmenes y Claude propone dimensiones e indicadores, revisa coherencia y construye la cadena constructo → dimensión → indicador. Sustituye por completo a NotebookLM y ChatGPT en el flujo base.")],
+  claude:{role:"Motor",txt:"Claude opera como copiloto único de operacionalización, integrando en una sola herramienta la síntesis de literatura y la propuesta de estructura del constructo."},
+  evid:"Documento de definición conceptual y operacional",
+  avance:"Momento de Activación: el alumno despierta el problema formativo con apoyo del docente en Sync y prepara el constructo en trabajo autónomo asíncrono en EVA Yeira.",
+  impact:[["Calidad","Operacionalización fundamentada, no intuitiva"],["Tiempo","Síntesis y estructura en una sola sesión"],["Rentabilidad","Una sola IA que dominar, sin costo"]],
+  maxima:"Para ejecución máxima: define el dominio de contenido y la tabla de objetivos de aprendizaje que el examen debe cubrir."},
+
+ {id:"E2",fase:"F1",t:"Operacionalización",s:"Dimensiones → indicadores → ítems posibles",
+  pasos:["Descomponer cada dimensión en indicadores observables","Definir 4–6 indicadores por dimensión","Verificar exclusividad de cada indicador","Documentar la cadena completa de operacionalización"],
+  tools:[TOOL.claude("Genera la cadena de operacionalización con prompt estructurado y detecta solapamiento semántico entre indicadores de distintas dimensiones.")],
+  claude:{role:"Motor",txt:"Prompt tipo: «Descompón la dimensión X en 4–6 indicadores observables, verifica exclusividad y propón 2 ítems potenciales por indicador»."},
+  evid:"Mapa de operacionalización con cadena completa",
+  avance:"Momento de Activación y arranque de Construcción: el trabajo previo asíncrono llega consolidado a la sesión síncrona.",
+  impact:[["Calidad","Trazabilidad psicométrica garantizada"],["Tiempo","Iteración instantánea de indicadores"],["Rentabilidad","Sin costo adicional"]],
+  maxima:"Para ejecución máxima: los indicadores son objetivos de desempeño o tareas del dominio, no actitudes."},
+
+ {id:"E3",fase:"F2",t:"Tabla de especificaciones",s:"Arquitectura psicométrica del instrumento",
+  pasos:["Definir número de ítems por dimensión con justificación","Balancear ítems directos e inversos","Asignar escala de medición a cada dimensión","Calcular razón caso/ítem (mínimo 5:1)","Verificar cobertura completa del constructo"],
+  pasosMax:["Definir los objetivos de aprendizaje o dominios de contenido a evaluar","Distribuir los reactivos por nivel cognitivo de la taxonomía de Bloom (recordar, comprender, aplicar, analizar, evaluar, crear)","Asignar el peso porcentual de cada dominio y nivel cognitivo","Definir el número de reactivos por celda de la tabla de doble entrada (dominio × nivel cognitivo)","Verificar la representatividad y el equilibrio cognitivo del examen"],
+  toolsMax:[
+    TOOL.claude("Construye la tabla de especificaciones del examen como matriz de doble entrada dominio × nivel cognitivo de Bloom, verifica el equilibrio cognitivo y detecta niveles sobrerrepresentados o ausentes."),
+    TOOL.sheets("Plantilla IEFPI de tabla de especificaciones del examen con cálculo automático del peso por dominio y por nivel cognitivo.")
+  ],
+  tools:[
+    TOOL.claude("Verifica cobertura, detecta desbalances y propone ajustes con justificación psicométrica sobre la tabla que el alumno construye."),
+    TOOL.sheets("Plantilla IEFPI de tabla de especificaciones que calcula automáticamente la razón caso/ítem y el balance directos/inversos.")
+  ],
+  claude:{role:"Árbitro",txt:"Claude recibe la tabla y responde: ¿está balanceada?, ¿cubre todos los indicadores?, ¿la longitud es adecuada para la tasa de abandono esperada?"},
+  evid:"Tabla de especificaciones completa (Componente 2 del PI)",
+  avance:"Momento de Construcción: el alumno profundiza la arquitectura del instrumento con andamiaje del docente.",
+  impact:[["Calidad","Cobertura y balance verificados antes de redactar"],["Tiempo","Validación en minutos"],["Rentabilidad","Plantilla gratuita reutilizable"]]},
+
+ {id:"E4",fase:"F2",t:"Arquitectura del cuestionario",s:"Diseño del instrumento como documento",
+  pasos:["Definir orden de secciones e ítems","Redactar instrucciones claras y neutras","Diseñar anclajes verbales de la escala","Diseñar consentimiento informado (LFPDPPP / ICC-ESOMAR 2025)"],
+  tools:[
+    TOOL.claude("Genera anclajes verbales con equidistancia psicológica, instrucciones neutras y el consentimiento informado conforme a la normativa mexicana vigente."),
+    TOOL.forms("Digitalización gratuita del prototipo para el pilotaje, con exportación nativa a Google Sheets."),
+    TOOL.lime("Para el instrumento definitivo con lógica compleja y 8 formatos de escala. Cuenta gratuita, con versión de pago opcional según volumen.")
+  ],
+  claude:{role:"Motor",txt:"Claude redacta los textos del instrumento: instrucciones, anclajes equidistantes, aviso de privacidad y consentimiento conforme a LFPDPPP 2025."},
+  evid:"Prototipo del cuestionario completo",
+  avance:"Momento de Construcción: consolidación en vivo del diseño en Sync, con trabajo asíncrono de redacción en EVA Yeira.",
+  impact:[["Calidad","Anclajes equidistantes y consentimiento correcto"],["Tiempo","Textos de escala y legales en segundos"],["Rentabilidad","Forms gratuito; LimeSurvey sin costo para el alumno"]],
+  maxima:"Para ejecución máxima: el montaje del examen se realiza en OnlineExamMaker (ver etapa E6)."},
+
+ {id:"E5",fase:"F3",t:"Generación del banco de ítems",s:"Redacción técnica con criterios psicométricos",
+  pasos:["Aplicar los 10 criterios de calidad IEFPI","Redactar 1.5 ítems por ítem final (banco con excedente)","Generar ítems candidatos con Claude","Detectar sesgos clásicos y sesgos emergentes de IA","Documentar la bitácora de prompts e iteraciones"],
+  pasosMax:["Seleccionar el tipo de reactivo por objetivo: opción múltiple, verdadero/falso, correspondencia, completamiento o respuesta construida","Redactar la base del reactivo de forma clara, directa y sin pistas involuntarias","Construir distractores plausibles que atraigan a quien no domina el contenido","Verificar que exista una sola respuesta inequívocamente correcta","Alinear cada reactivo con su nivel cognitivo de Bloom según la tabla de especificaciones","Revisar sesgos de redacción y claves gramaticales que faciliten adivinar"],
+  toolsMax:[TOOL.claude("Motor único de generación de REACTIVOS con respuesta correcta: genera reactivos de opción múltiple con distractores plausibles, verdadero/falso, correspondencia y completamiento, alineados al nivel cognitivo de Bloom, y detecta pistas involuntarias, claves gramaticales y distractores implausibles. Documenta todo en la bitácora IEFPI.")],
+  tools:[TOOL.claude("Motor único de generación y autorrevisión: genera los ítems y luego detecta en ellos jingle-jangle fallacy, deseabilidad social sintética, doble barril y redundancia disfrazada. Ninguna otra herramienta del stack hace esto con igual profundidad.")],
+  claude:{role:"Motor",txt:"Prompt: «Genera 8 ítems, luego revísalos buscando jingle-jangle, deseabilidad y redundancia, y reporta los problemas detectados con su corrección». El alumno documenta todo en la bitácora IEFPI."},
+  evid:"Banco de ítems v1 con bitácora de IA (Componente 3 del PI)",
+  avance:"Momento de Construcción: el alumno produce evidencia verificable, materializando la promesa de forma temprana.",
+  impact:[["Calidad","Detección activa de sesgos, propia de un experto"],["Tiempo","Banco completo en una sesión"],["Rentabilidad","Bitácora replicable: diferenciador defendible"]],
+  maxima:"Para ejecución máxima: los ítems son reactivos con respuesta correcta y distractores plausibles."},
+
+ {id:"E6",fase:"F3",t:"Ensamblaje y digitalización",s:"Del banco al instrumento aplicable",
+  pasos:["Seleccionar ítems del banco según la tabla de especificaciones","Ensamblar el instrumento definitivo","Digitalizar con lógica de respuesta","Diseñar el plan de pilotaje"],
+  tools:[
+    TOOL.lime("Montaje del instrumento de ejecución típica con lógica de ramificación y los 8 formatos de escala. Claude genera el XLSForm para importación directa. Cuenta gratuita, con opción de pago según volumen."),
+    TOOL.forms("Alternativa gratuita para el pilotaje rápido cuando no se requiere lógica compleja.")
+  ],
+  toolsMax:[TOOL.oem("Montaje del examen de ejecución máxima: importación del banco de ítems desde Word o Excel, aleatorización por pools, tiempo límite, calificación automática y proctoring con IA (reconocimiento facial y bloqueo de navegador). Cuenta con un plan gratuito para exámenes; la versión de pago (Essential desde ~$17 USD/mes) añade volumen y proctoring avanzado. Es la plataforma que el IEFPI ya utiliza.")],
+  claude:{role:"Motor",txt:"Claude convierte la tabla de especificaciones en un archivo importable a LimeSurvey; el alumno no captura la estructura a mano."},
+  evid:"Instrumento digitalizado + plan de pilotaje",
+  avance:"Momento de Construcción hacia Consolidación: el instrumento queda listo para aplicarse.",
+  impact:[["Calidad","Estructura sin errores de transcripción"],["Tiempo","Importación asistida vs captura manual"],["Rentabilidad","Plataforma sin costo para el alumno"]],
+  maxima:"Para ejecución máxima: el examen se monta en OnlineExamMaker, importando el banco de ítems desde Word o Excel, con aleatorización por pools, tiempo límite y proctoring con IA. Plataforma institucional del IEFPI."},
+
+ {id:"E7",fase:"F4",t:"Juicio experto y validez de contenido",s:"Evidencia de validez basada en el contenido",
+  pasos:["Seleccionar 3–7 jueces expertos del dominio","Aplicar evaluación de pertinencia, claridad y representatividad","Calcular V de Aiken con IC Penfield-Giacobbi","Calcular CVR de Lawshe y CVI completo","Calcular Kappa de Cohen / Fleiss","Decidir por ítem: conservar / modificar / eliminar"],
+  tools:[
+    TOOL.claude("Calcula V de Aiken, CVR, CVI y Kappa desde la matriz de jueces pegada, con sus intervalos de confianza, y genera el reporte de validez como archivo descargable."),
+    TOOL.forms("Panel de jueces aplicado en línea; las evaluaciones se consolidan automáticamente en Sheets para pasarlas a Claude.")
+  ],
+  claude:{role:"Motor + Árbitro",txt:"Claude ejecuta código real: pega la matriz de evaluación de jueces y obtén todos los índices con IC y el reporte de validez de contenido listo. Reemplaza el doble cálculo en Jamovi/JASP por una sola operación."},
+  evid:"Reporte de validez de contenido con índices y decisiones (Componente 4 del PI)",
+  avance:"Momento de Consolidación: el alumno aplica el conocimiento y recibe retroalimentación docente en 48 horas.",
+  impact:[["Calidad","Índices con IC + Kappa, no solo promedios"],["Tiempo","Cálculo y reporte en una interacción"],["Rentabilidad","Sin software de pago"]],
+  maxima:"Para ejecución máxima: revisar también índice de dificultad teórico y representatividad del dominio por nivel cognitivo."},
+
+ {id:"E8",fase:"F4",t:"Pilotaje y análisis preliminar",s:"Primera aplicación con muestra reducida",
+  pasos:["Aplicar a muestra piloto (n ≥ 30)","Calcular descriptivos por ítem (media, DE, asimetría, curtosis)","Verificar umbrales |SK|<2, |K|<7","Calcular correlación ítem-total preliminar (r ≥ 0.30)","Aplicar entrevista cognitiva a 5–10 respondientes"],
+  tools:[
+    TOOL.jamovi("Descriptivos por ítem, asimetría, curtosis y correlación ítem-total con interfaz visual sin código."),
+    TOOL.claude("Analiza las notas cualitativas de la entrevista cognitiva y produce un reporte estructurado por ítem: confusión, tiempo, vocabulario problemático."),
+    TOOL.sheets("Recibe las respuestas del piloto exportadas desde Forms o LimeSurvey.")
+  ],
+  claude:{role:"Motor",txt:"Claude convierte el texto libre de las entrevistas cognitivas en hallazgos accionables por ítem, algo que Jamovi no hace por ser cuantitativo."},
+  evid:"Bitácora del pilotaje con análisis preliminar (Componente 4 del PI)",
+  avance:"Momento de Consolidación: práctica guiada con evidencia real.",
+  impact:[["Calidad","Hallazgos cuantitativos y cualitativos integrados"],["Tiempo","Análisis del piloto en una sesión"],["Rentabilidad","Software libre + base gratuita"]],
+  maxima:"Para ejecución máxima: calcular índice de dificultad (p) e índice de discriminación (D) clásicos por reactivo."},
+
+ {id:"E9",fase:"F4",t:"Depuración del instrumento",s:"Decisiones psicométricas ítem por ítem",
+  pasos:["Aplicar criterios cuantitativos (asimetría, no respuesta, techo/suelo)","Aplicar criterios cualitativos (confusión, tiempo)","Aplicar criterio psicométrico (ítem-total ≥ 0.30)","Construir matriz de decisión por ítem","Calcular tamaño de muestra para la aplicación definitiva"],
+  tools:[
+    TOOL.claude("Integra los tres tipos de criterios y construye la matriz de decisión por ítem (conservar/modificar/eliminar) con la justificación de cada decisión."),
+    TOOL.jamovi("Recalcula los descriptivos tras la depuración para verificar la mejora.")
+  ],
+  claude:{role:"Árbitro",txt:"Claude actúa como árbitro que integra criterios cuantitativos, cualitativos y psicométricos en una matriz de decisión trazable, incluyendo el cálculo del tamaño de muestra."},
+  evid:"Instrumento depurado v2.0 con matriz de decisiones (Componente 4 del PI)",
+  avance:"Momento de Consolidación hacia Recuperación: el alumno consolida criterio decisional.",
+  impact:[["Calidad","Decisiones trazables y justificadas"],["Tiempo","Matriz de decisión al instante"],["Rentabilidad","Sin consultor externo"]],
+  maxima:"Para ejecución máxima: depurar también por dificultad (p entre 0.20 y 0.80) y discriminación (D ≥ 0.20)."},
+
+ {id:"E10",fase:"F5",t:"Aplicación definitiva y base de datos",s:"Recolección con muestra suficiente",
+  pasos:["Aplicar v2.0 a la muestra definitiva (n ≥ 5–10 por ítem)","Sistematizar la base con libro de variables y recodificación","Tratar valores perdidos según patrón","Detectar outliers univariados y multivariados","Verificar supuestos (Shapiro-Wilk, Mardia, Levene)"],
+  pasosMax:["Aplicar el examen a la muestra definitiva con proctoring activo","Obtener la calificación automática contra la clave de respuestas correctas","Exportar la base de aciertos por reactivo y el desempeño por candidato","Sistematizar la matriz de respuestas dicotómicas (correcto/incorrecto)","Verificar la integridad de los datos del examen antes del análisis de ítems"],
+  toolsMax:[
+    TOOL.oem("Aplicación definitiva del EXAMEN de ejecución máxima: aplica la prueba con proctoring, califica automáticamente contra la clave de respuestas correctas y entrega la matriz de aciertos por reactivo y el desempeño por candidato. Cuenta gratuita; versión de pago opcional."),
+    TOOL.sheets("Recibe la exportación de OnlineExamMaker con puntajes y aciertos por reactivo, lista para el análisis de ítems del examen."),
+    TOOL.claude("Prepara y verifica la matriz de respuestas dicotómicas del examen antes del análisis psicométrico de reactivos.")
+  ],
+  tools:[
+    TOOL.lime("Aplicación definitiva del instrumento de ejecución típica. Cuenta gratuita; la versión de pago o autoalojada da control total de datos (LFPDPPP 2025)."),
+    TOOL.sheets("Base de datos troncal gratuita, integrada de forma nativa con la exportación del instrumento."),
+    TOOL.claude("Limpieza conversacional: describe el problema y Claude genera y ejecuta el script que entrega la base limpia."),
+    TOOL.baserow("Automatización avanzada opcional del Bonus All Access: base no-code con IA integrada para pipelines recurrentes.")
+  ],
+  claude:{role:"Motor",txt:"Claude hace limpieza conversacional: «tengo 12 casos con código 99 de perdido y 3 ítems inversos sin recodificar» → genera el script, lo ejecuta y entrega la base lista para Jamovi."},
+  evid:"Base de datos definitiva lista para análisis psicométrico",
+  avance:"Momento de Consolidación: aplicación real del instrumento en su contexto profesional.",
+  impact:[["Calidad","Base limpia, codificada y con supuestos verificados"],["Tiempo","Limpieza en minutos vs horas en Excel"],["Rentabilidad","Sheets gratuito; Baserow solo si se automatiza"]],
+  maxima:"Para ejecución máxima: OnlineExamMaker entrega automáticamente los datos de aciertos por reactivo y el desempeño por candidato."},
+
+ {id:"E11",fase:"F6",t:"Confiabilidad",s:"Consistencia interna y estabilidad",
+  pasos:["Calcular Alpha de Cronbach con IC Feldt","Calcular Omega de McDonald total y jerárquico","Calcular Alpha ordinal (datos ordinales)","Argumentar qué coeficiente reportar","Analizar ítem-total corregida y Alpha-si-se-elimina"],
+  tools:[
+    TOOL.jamovi("Software estadístico único del programa: Omega total y jerárquico, Alpha con IC, Alpha ordinal, correlación ítem-total, todo con interfaz visual sin código."),
+    TOOL.claude("Árbitro de interpretación: pega el output de Jamovi y Claude decide qué coeficiente reportar según el tipo de instrumento y los supuestos.")
+  ],
+  claude:{role:"Árbitro",txt:"«Mi Alpha es 0.82 pero el Omega es 0.79 y un factor domina, ¿cuál reporto?» Claude argumenta la decisión con criterio psicométrico, no solo el número."},
+  evid:"Reporte de confiabilidad con todos los coeficientes (Componente 5 del PI)",
+  avance:"Momento de Consolidación: dominio técnico con acompañamiento docente.",
+  impact:[["Calidad","Decisión de coeficiente fundamentada"],["Tiempo","Interpretación experta inmediata"],["Rentabilidad","Un solo software estadístico, gratuito"]],
+  maxima:"Para ejecución máxima: complementar con KR-20 (ítems dicotómicos) en Jamovi."},
+
+ {id:"E12",fase:"F6",t:"Validez de constructo — AFE",s:"¿La estructura refleja el constructo teórico?",
+  pasos:["Verificar KMO ≥ 0.60, Bartlett significativo, determinante","Seleccionar método de extracción","Aplicar criterios de retención: Horn, MAP, scree, Kaiser","Aplicar rotación (Promax/Oblimin oblicua, Varimax ortogonal)","Interpretar cargas, comunalidades y varianza explicada"],
+  tools:[
+    TOOL.jamovi("AFE completo con análisis paralelo de Horn, MAP, todas las rotaciones y cálculo de cargas y comunalidades. Interfaz visual sin código."),
+    TOOL.claude("Árbitro que resuelve las discrepancias entre criterios de retención, elige rotación y nombra los factores emergentes.")
+  ],
+  claude:{role:"Árbitro",txt:"«KMO 0.71, Bartlett significativo, Horn sugiere 3 factores pero Kaiser da 4, ¿cuántos retengo y qué rotación aplico?» Claude resuelve con criterio metodológico."},
+  evid:"Reporte de AFE con todos los criterios documentados (Componente 5 del PI)",
+  avance:"Momento de Consolidación: análisis avanzado con andamiaje experto.",
+  impact:[["Calidad","Retención por Horn/MAP, no por Kaiser ingenuo"],["Tiempo","Decisión factorial asistida al instante"],["Rentabilidad","Jamovi libre; sin SPSS ni licencias"]],
+  maxima:"Para ejecución máxima: el análisis de ítems con TRI es el estándar; el 020-26 sienta las bases y el 024-26 profundiza."},
+
+ {id:"E13",fase:"F6",t:"Validez de constructo y de criterio",s:"Confirmación de la estructura y relación con criterios externos",
+  pasos:["Especificar el modelo de medición desde el AFE y la teoría","Evaluar ajuste: CFI ≥ 0.90, TLI ≥ 0.90, RMSEA ≤ 0.08, SRMR ≤ 0.08","Evaluar validez convergente (AVE ≥ 0.50, CR ≥ 0.70)","Evaluar validez discriminante (Fornell-Larcker, HTMT < 0.85)"],
+  pasosMax:["Especificar y evaluar el modelo de medición del examen (AFC si es multidimensional)","Evaluar la validez de criterio CONCURRENTE: correlacionar el puntaje del examen con un criterio medido en el mismo momento","Diseñar el estudio de validez de criterio PREDICTIVA: definir el criterio futuro, la ventana temporal y el diseño de seguimiento","Calcular la validez predictiva solo si se dispone de datos de criterio recolectados en el tiempo","Interpretar los coeficientes de validez de criterio y su significancia práctica"],
+  toolsMax:[
+    TOOL.jamovi("Correlación entre el puntaje del examen y el criterio externo (validez concurrente), con su intervalo de confianza. Regresión para el modelo predictivo cuando existan datos de criterio."),
+    TOOL.claude("Árbitro que distingue validez concurrente (ejecutable en el programa) de validez predictiva (diseño metodológico con cálculo condicionado a datos de criterio), interpreta los coeficientes y redacta la sección de validez del reporte.")
+  ],
+  tools:[
+    TOOL.jamovi("Módulo SEM (motor lavaan) para especificar y ajustar el modelo de medición, con índices de ajuste, AVE y CR. Sin escribir código."),
+    TOOL.claude("Árbitro que interpreta los índices de ajuste, la validez convergente y discriminante, y sugiere ajustes fundamentados teóricamente.")
+  ],
+  claude:{role:"Árbitro",txt:"«RMSEA 0.072, CFI 0.93, un AVE de 0.46, ¿el modelo es aceptable o qué reespecifico?» Claude interpreta con criterio, no solo lee cifras."},
+  evid:"Reporte de AFC con índices de ajuste y validez (Componente 5 del PI)",
+  avance:"Momento de Consolidación: cierre del dominio psicométrico central.",
+  impact:[["Calidad","Validación estructural con estándares internacionales"],["Tiempo","Interpretación de SEM sin ser experto en lavaan"],["Rentabilidad","Jamovi libre; cero licencias"]],
+  maxima:"Para ejecución máxima: el AFC aplica si el examen tiene estructura multidimensional teórica."},
+
+ {id:"E14",fase:"F7",t:"Análisis descriptivo e inferencial",s:"¿Qué dicen los datos sobre la población?",
+  pasos:["Calcular puntuaciones compuestas por dimensión","Descriptivos completos por dimensión y grupo","Construir baremos normativos si el uso es recurrente","Aplicar prueba inferencial según supuestos","Reportar tamaños de efecto (d de Cohen, η², ω²)","Jerarquizar hallazgos e implicaciones"],
+  pasosMax:["Calcular el índice de dificultad (p) de cada reactivo","Calcular el índice de discriminación (D) y la correlación biserial-puntual de cada reactivo","Analizar la eficacia de los distractores en reactivos de opción múltiple","Analizar la distribución de puntajes y construir percentiles normativos","Calcular la confiabilidad KR-20 del examen","Identificar reactivos a revisar, corregir o retirar del banco de ítems","Reportar el desempeño global y por competencia o dominio evaluado"],
+  toolsMax:[
+    TOOL.jamovi("Análisis de ítems del examen: índice de dificultad, índice de discriminación, correlación biserial-puntual, análisis de distractores, distribución de puntajes, percentiles normativos y KR-20, con interfaz visual sin código."),
+    TOOL.claude("Árbitro que interpreta la dificultad, la discriminación y la eficacia de los distractores por reactivo, decide qué ítems conservar, corregir o retirar del banco, y redacta el reporte del examen adaptado a la Dirección correspondiente.")
+  ],
+  tools:[
+    TOOL.jamovi("Pruebas paramétricas y no paramétricas con tamaños de efecto y visualizaciones, todo en la misma interfaz."),
+    TOOL.claude("Árbitro y narrador: recibe el reporte de Jamovi y produce hallazgos jerarquizados adaptados al destinatario real.")
+  ],
+  claude:{role:"Narrador",txt:"«Adjunto el reporte de Jamovi. Mi audiencia es la Dirección Médica. Organiza en pirámide invertida con el hallazgo más accionable primero y el tamaño de efecto en lenguaje llano»."},
+  evid:"Reporte de análisis con hallazgos jerarquizados (Componente 6 del PI)",
+  avance:"Momento de Recuperación: el alumno transfiere los resultados a decisiones de su entorno.",
+  impact:[["Calidad","Tamaños de efecto obligatorios y hallazgos jerarquizados"],["Tiempo","De tabla cruda a narrativa ejecutiva en minutos"],["Rentabilidad","Un solo software, gratuito"]],
+  maxima:"Para ejecución máxima: OnlineExamMaker entrega tasas de aprobación y desempeño; el análisis de dificultad y discriminación se profundiza en Jamovi."},
+
+ {id:"E15",fase:"F8",t:"Reporte profesional",s:"Comunicación adaptada al destinatario",
+  pasos:["Decidir formato: ejecutivo (2–4 pp.) o IMRyD publicable","Generar borrador y depurar críticamente con Claude","Incluir todas las tablas psicométricas (APA)","Redactar discusión y limitaciones","Incluir declaración ética del uso de IA + paquete normativo"],
+  tools:[TOOL.claude("Motor único del reporte: estructura, narrativa, tablas psicométricas con formato APA, discusión comparativa con literatura previa y declaración ética del uso de IA. Es la etapa donde Claude más supera a cualquier alternativa.")],
+  claude:{role:"Motor",txt:"Claude razona sobre el destinatario, estructura la narrativa, genera las tablas APA y redacta la discusión, produciendo un reporte defendible ante auditor, comité o revista."},
+  evid:"Reporte profesional completo (Componente 7 del PI)",
+  avance:"Momento de Recuperación: el alumno transfiere y comunica el valor de su instrumento.",
+  impact:[["Calidad","Reporte defendible ante cualquier destinatario"],["Tiempo","Borrador profesional en una sesión"],["Rentabilidad","Sin redactor externo"]],
+  maxima:"Para ejecución máxima: incluir manual técnico, normas de puntuación e instrucciones de aplicación estandarizadas."},
+
+ {id:"E16",fase:"F8",t:"Defensa y cierre",s:"Sustentación profesional del Proyecto Integrador",
+  pasos:["Integrar los 7 componentes del PI en un expediente coherente","Producir material de presentación con apoyo de Claude (≤20 láminas)","Preparar respuestas a preguntas metodológicas","Defender la coherencia constructo → análisis → reporte"],
+  tools:[TOOL.claude("Motor único de preparación de la defensa: guion, diapositivas, anticipación de preguntas metodológicas difíciles y respuestas argumentadas con criterio.")],
+  claude:{role:"Motor",txt:"Claude anticipa las preguntas difíciles (¿por qué Omega y no Alpha?, ¿por qué esa rotación?) y construye respuestas argumentadas, preparando al alumno para sustentar con criterio, no de memoria."},
+  evid:"Defensa oral aprobada + expediente del PI completo (microcredencial terminal)",
+  avance:"Momento de Recuperación y transferencia final: cierre del ciclo Avance-Me® con evidencia de competencia.",
+  impact:[["Calidad","Defensa argumentada con criterio real"],["Tiempo","Slides y guion en una sesión"],["Rentabilidad","Sin diseñador ni asesor externo"]],
+  maxima:"Para ejecución máxima: la defensa sustenta el manual técnico y las normas de interpretación del examen."},
+];
+
+const CTX = {
+  tipico:{color:"#2563eb",icoTxt:"≈",
+    h:"Flujo de ejecución típica",
+    p:"El respondiente reporta cómo es o cómo se siente, sin respuestas correctas o incorrectas. Cuestionarios de actitudes, satisfacción, clima, percepción y bienestar. Es el núcleo del programa: aplicación en <b>Google Forms y LimeSurvey</b> (las herramientas de ejecución típica), base en Google Sheets, análisis en Jamovi con Claude como árbitro.",
+    tag:"Cubierto 100 % en el 020-26",tagc:"#1ABC9C"},
+  maxima:{color:"#ea580c",icoTxt:"★",
+    h:"Flujo de ejecución máxima",
+    p:"El respondiente da lo mejor de sí porque hay respuestas correctas e incorrectas: exámenes de conocimiento, aptitud y evaluación de competencias. Este flujo cambia en <b>seis etapas</b> respecto al típico: la tabla de especificaciones se organiza por nivel cognitivo de <b>Bloom</b>; los ítems son <b>reactivos con respuesta correcta</b> (opción múltiple, verdadero/falso, correspondencia) con distractores plausibles; la aplicación con proctoring se realiza en <b>OnlineExamMaker</b>; se añade la <b>validez de criterio</b> (concurrente ejecutable, predictiva como diseño); y el análisis de reactivos calcula <b>índice de dificultad, índice de discriminación y eficacia de distractores</b>. El análisis con Teoría de Respuesta al Ítem se profundiza en el Diplomado 024-26.",
+    tag:"Cubierto con ajustes · base sólida en el 020-26",tagc:"#E67E22"}
+};
+
+const COSTROW = [
+  {n:"Claude",c:"Gratuito (Pro opcional)",d:"Motor único de IA. El plan gratuito basta para el ciclo.",cls:"free-b"},
+  {n:"Jamovi",c:"Libre y gratuito",d:"Software estadístico único, sin licencias.",cls:"free-b"},
+  {n:"Google Forms + Sheets",c:"Gratuito",d:"Aplicación y base de datos troncales.",cls:"free-b"},
+  {n:"LimeSurvey",c:"Cuenta gratuita (costo opcional)",d:"Versión gratuita suficiente; pago opcional según volumen.",cls:"free-b"},
+  {n:"OnlineExamMaker",c:"Cuenta gratuita (costo opcional)",d:"Plan gratuito para exámenes; pago opcional según necesidades.",cls:"free-b"},
+];
+
+let flujo="tipico";
+const openSet=new Set();
+
+function setFlujo(f){flujo=f;document.getElementById('btn-tipico').classList.toggle('active',f==='tipico');document.getElementById('btn-maxima').classList.toggle('active',f==='maxima');render();}
+
+function renderCtx(){const c=CTX[flujo];document.getElementById('ctxBox').innerHTML=`<div class="ico" style="background:${c.color}">${c.icoTxt}</div><div style="flex:1"><h2>${c.h}</h2><p>${c.p}</p><span class="tag" style="background:${c.tagc}22;color:${c.tagc};border:1px solid ${c.tagc}55">${c.tag}</span></div>`;}
+
+function renderCost(){document.getElementById('costRow').innerHTML=COSTROW.map(x=>`<div class="costchip"><div class="n">${x.n}</div><div class="c ${x.cls}">${x.c}</div><div class="d">${x.d}</div></div>`).join('');}
+
+function toolHTML(t){
+  const lbl=t.k==='ia'?'IA':t.k==='sw'?'Software':t.k==='app'?'Aplicación':'Datos/Auto';
+  const costcls=t.cost==='free'?'cost-free':'cost-inst';
+  return `<div class="tool ${t.k}">
+    <div class="tico k-${t.k}">${t.ico}</div>
+    <div class="tbody">
+      <div class="th"><span class="nm">${t.nm}</span><span class="tagk k-${t.k}">${lbl}</span><span class="cost ${costcls}">${t.costL}</span></div>
+      <div class="ds">${t.ds}</div>
+    </div></div>`;
+}
+
+function stageHTML(st){
+  const f=FASES[st.fase];const isMax=flujo==='maxima';const open=openSet.has(st.id);
+  // ¿esta etapa cambia realmente en el flujo de ejecución máxima?
+  const cambiaEnMax = !!(st.toolsMax || st.pasosMax);
+  const resaltar = isMax && cambiaEnMax;
+  // herramientas a mostrar: si es máxima y hay toolsMax, SUSTITUYEN a las típicas (config. del examen)
+  const tools=(isMax&&st.toolsMax)?st.toolsMax:st.tools;
+  // pasos: si es máxima y hay pasosMax, se usan esos
+  const pasos=(isMax&&st.pasosMax)?st.pasosMax:st.pasos;
+  const kinds=[...new Set(tools.map(t=>t.k))];
+  const kmap={ia:['IA','#6C3FB5'],sw:['SW','#2563eb'],app:['APP','#0d9488'],auto:['DB','#ea580c']};
+  const badges=kinds.map(k=>`<span class="mini" style="background:${kmap[k][1]}">${kmap[k][0]}</span>`).join('');
+  // etiqueta de cabecera según el flujo activo
+  let flagHead='';
+  if(isMax){
+    flagHead = cambiaEnMax
+      ? `<span class="flag flag-max">★ Ajuste en examen</span>`
+      : `<span class="flag flag-comun">= Común a ambas</span>`;
+  }
+  // borde de resalte para etapas que cambian en máxima
+  const borderStyle = resaltar ? 'style="border-color:#fb923c;border-left:5px solid #ea580c"' : '';
+  return `<div class="stage ${open?'open':''}" id="st-${st.id}" ${borderStyle}>
+    <div class="stage-head" onclick="toggle('${st.id}')">
+      <div class="stage-num" style="background:${resaltar?'#ea580c':f.color}">${st.id.replace('E','')}</div>
+      <div class="stage-tt"><div class="t">${st.t}</div><div class="s">${st.s}</div></div>
+      <div class="stage-badges">${flagHead}${badges}</div>
+      <div class="chev">▼</div>
+    </div>
+    <div class="stage-body">
+      ${resaltar?`<div class="maxbanner">★ Esta etapa cambia para el examen de ejecución máxima: se ajustan los pasos y la herramienta de aplicación o análisis. Abajo ves la configuración específica del examen.</div>`:''}
+      ${isMax&&!cambiaEnMax?`<div class="combanner">= Esta etapa es común a ambos tipos de prueba: la conceptualización, la validez de contenido y el análisis psicométrico usan el mismo procedimiento y herramientas para instrumentos típicos y de ejecución máxima.</div>`:''}
+      <div class="section-lbl" style="color:${resaltar?'#c2410c':f.color}">${resaltar?'PASOS DEL PROCEDIMIENTO · VERSIÓN EXAMEN':'PASOS DEL PROCEDIMIENTO'}</div>
+      <div class="pasos">${pasos.map((p,i)=>`<div class="paso"><div class="pn" style="background:${resaltar?'#ea580c22':f.color+'22'};color:${resaltar?'#c2410c':f.color}">${i+1}</div><div class="pt">${p}</div></div>`).join('')}</div>
+      <div class="section-lbl" style="color:#6C3FB5">${resaltar?'HERRAMIENTA POR TAREA · CONFIGURACIÓN DEL EXAMEN':'HERRAMIENTA POR TAREA · STACK ESENCIAL'}</div>
+      <div class="toolrow">${tools.map(toolHTML).join('')}</div>
+      <div class="claudebox"><div class="h">✦ CLAUDE EN ESTA ETAPA</div><div class="b"><span class="role">${st.claude.role}</span>${st.claude.txt}</div></div>
+      <div class="evid"><b>EVIDENCIA / ENTREGABLE · </b>${st.evid}</div>
+      <div class="avance"><b>MODELO AVANCE-ME® · </b>${st.avance}</div>
+      ${isMax&&st.maxima&&!cambiaEnMax?`<div class="nota"><b>⚠ AJUSTE PARA EJECUCIÓN MÁXIMA · </b>${st.maxima}</div>`:''}
+      <div class="impact">${st.impact.map(([l,v])=>`<div class="imp"><div class="il">${l}</div><div class="iv">${v}</div></div>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function render(){renderCtx();renderCost();let html='';let cur='';PIPE.forEach(st=>{if(st.fase!==cur){cur=st.fase;const f=FASES[st.fase];html+=`<div class="phase-head"><div class="n" style="background:${f.color}">${f.n}</div><h3>${f.name}</h3></div>`;}html+=stageHTML(st);});document.getElementById('pipeline').innerHTML=html;updateCounter();}
+function toggle(id){if(openSet.has(id))openSet.delete(id);else openSet.add(id);document.getElementById('st-'+id).classList.toggle('open');updateCounter();}
+function expandAll(){PIPE.forEach(s=>openSet.add(s.id));render();}
+function collapseAll(){openSet.clear();render();}
+function updateCounter(){document.getElementById('counter').textContent=`${openSet.size} / ${PIPE.length} etapas abiertas`;}
+render();
+</script>
+</body>
+</html>
